@@ -16,56 +16,19 @@ public partial class MapModalPage : ContentPage
 
     public MapModalPage(Level level)
     {
+        InitializeComponent();
+
         Title = "Map";
         FlowDirection = FlowDirection.RightToLeft;
         BackgroundColor = Color.FromArgb("#0F172A");
 
-        var closeButton = new Button
-        {
-            Text = "סגור",
-            BackgroundColor = Color.FromArgb("#38BDF8"),
-            TextColor = Color.FromArgb("#0F172A"),
-            FontAttributes = FontAttributes.Bold,
-            CornerRadius = 12,
-            HeightRequest = 44,
-            HorizontalOptions = LayoutOptions.End
-        };
-        closeButton.Clicked += OnCloseClicked;
-
-        _map = new MauiMap(    // יצירת מפה עם מיקום מרכזי ורדיוס
-            MauiMapSpan.FromCenterAndRadius(
-                new MauiLocation(level.MapLatitude, level.MapLongitude),
-                MauiDistance.FromKilometers(level.MapRadiusKilometers)))
-        {
-            MapType = MauiMapType.Street,
-            IsShowingUser = false
-        };
+        _map = NativeMap;
+        _map.MapType = MauiMapType.Street;
+        _map.IsShowingUser = false;
+        _map.MoveToRegion(MauiMapSpan.FromCenterAndRadius(
+            new MauiLocation(level.MapLatitude, level.MapLongitude),
+            MauiDistance.FromKilometers(level.MapRadiusKilometers)));
         _map.MapClicked += OnMapClicked;
-
-        var mapBorder = new Border // יצירת גבול סביב המפה
-        {
-            BackgroundColor = Color.FromArgb("#1E293B"),
-            Stroke = Color.FromArgb("#334155"),
-            StrokeThickness = 1,
-            Content = _map
-        };
-
-        var layout = new Grid // יצירת פריסה עם כפתור סגירה ומפה
-        {
-            Padding = 16,
-            RowSpacing = 12,
-            RowDefinitions =
-            {
-                new RowDefinition(GridLength.Auto),
-                new RowDefinition(GridLength.Star)
-            }
-        };
-
-        layout.Children.Add(closeButton);
-        layout.Children.Add(mapBorder);
-        Grid.SetRow(mapBorder, 1);
-
-        Content = layout;
     }
 
     private async void OnCloseClicked(object sender, EventArgs e)

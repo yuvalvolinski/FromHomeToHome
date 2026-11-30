@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
+             x:Class="FromHomeToHome.Mobile.Views.MapModalPage"
+             Title="Map"
+             FlowDirection="RightToLeft"
+             BackgroundColor="#0F172A">
+    <Grid Padding="16"
+          RowSpacing="12"
+          RowDefinitions="Auto,*">
+        <Button Grid.Row="0"
+                Text="סגור"
+                Clicked="OnCloseClicked"
+                BackgroundColor="#38BDF8"
+                TextColor="#0F172A"
+                FontAttributes="Bold"
+                CornerRadius="12"
+                HeightRequest="44"
+                HorizontalOptions="End" />
+
+        <Border Grid.Row="1"
+                BackgroundColor="#1E293B"
+                Stroke="#334155"
+                StrokeThickness="1">
+            <maps:Map x:Name="NativeMap"
+                      MapType="Street"
+                      IsShowingUser="False" />
+        </Border>
+    </Grid>
+</ContentPage>
