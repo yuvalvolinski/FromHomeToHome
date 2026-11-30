@@ -38,7 +38,7 @@ public class UserService : IUserService
             await connection.OpenAsync();
 
             string query = @"
-                SELECT COUNT(1) 
+                SELECT COUNT(1) // ספירת מספר המשתמשים עם שם משתמש או אימייל זהה
                 FROM Users 
                 WHERE LOWER(Username) = LOWER(@Username) OR LOWER(Email) = LOWER(@Email)";
 
@@ -127,10 +127,17 @@ public class UserService : IUserService
                 return null;
             }
 
+
+            //קריאה מבסיס הנתונים כדי לקבל את פרטי המשתמש
             int userId = reader.GetInt32(reader.GetOrdinal("Id"));
             string username = reader.GetString(reader.GetOrdinal("Username"));
             string email = reader.GetString(reader.GetOrdinal("Email"));
             string passwordHash = reader.GetString(reader.GetOrdinal("PasswordHash"));
+
+
+
+
+            //בדיקה אם הסיסמה שהוזנה תואמת את הסיסמה המוצפנת במסד הנתונים
 
             bool isValid = _passwordHasher.VerifyPassword(loginDto.Password, passwordHash);
             if (!isValid)

@@ -44,7 +44,7 @@ public class PlaceImageService : IPlaceImageService
             return null;
         }
 
-        image.ImageUrl = $"{ApiConfig.BaseUrl}{image.ImageUrl}";
+        image.ImageUrl = $"{ApiConfig.BaseUrl}{image.ImageUrl}"; // הוספת כתובת בסיס ל-URL של התמונה
 
         return image;
     }

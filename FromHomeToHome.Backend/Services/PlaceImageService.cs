@@ -23,7 +23,7 @@ public class PlaceImageService : IPlaceImageService
         _logger = logger;
     }
 
-    public async Task<RandomPlaceImageDto> GetRandomImageAsync()
+    public async Task<RandomPlaceImageDto> GetRandomImageAsync() //  id - שליפת תמונה אקראית ממסד הנתונים
     {
         using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();
@@ -48,7 +48,7 @@ public class PlaceImageService : IPlaceImageService
         };
     }
 
-    public async Task<string> GetImagePathAsync(int locationId)
+    public async Task<string> GetImagePathAsync(int locationId) // שליפת שם התמונה
     {
         using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();

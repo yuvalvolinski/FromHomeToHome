@@ -47,7 +47,7 @@ public class AuthController : ControllerBase
                 return Conflict("שם המשתמש או כתובת האימייל כבר קיימים במערכת.");
             }
 
-            int newUserId = await _userService.RegisterUserAsync(registerDto);
+            int newUserId = await _userService.RegisterUserAsync(registerDto);//הוספת משתמש חדש למסד הנתונים
 
             _logger.LogInformation("Registration successful for Username={Username}, Assigned ID={UserId}", 
                 registerDto.Username, newUserId);
@@ -84,6 +84,11 @@ public class AuthController : ControllerBase
         try
         {
             _logger.LogInformation("Starting login process for Email={Email}", loginDto.Email);
+
+
+
+
+            //פניה לשירות המשתמשים כדי לבדוק את פרטי ההתחברות
 
             var user = await _userService.LoginAsync(loginDto);
             if (user == null)

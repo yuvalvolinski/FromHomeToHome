@@ -35,7 +35,7 @@
                 </Label.Shadow>
             </Label>
 
-            <!-- כפתור כניסה (בולט, גדול ובעל נוכחות) -->
+            <!-- כפתור כניסה ) -->
             <Button x:Name="BtnLogin"
                     Text="כניסה"
                     Command="{Binding GoToLoginCommand}"
@@ -51,7 +51,7 @@
                 </Button.Shadow>
             </Button>
 
-            <!-- כפתור רישום (קטן יותר, שקוף עם מסגרת עדינה) -->
+            <!-- כפתור רישום ) -->
             <Button x:Name="BtnSignUp"
                     Text="רישום משתמש חדש"
                     Command="{Binding GoToRegisterCommand}"

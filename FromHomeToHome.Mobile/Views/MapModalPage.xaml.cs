@@ -32,7 +32,7 @@ public partial class MapModalPage : ContentPage
         };
         closeButton.Clicked += OnCloseClicked;
 
-        _map = new MauiMap(
+        _map = new MauiMap(    // יצירת מפה עם מיקום מרכזי ורדיוס
             MauiMapSpan.FromCenterAndRadius(
                 new MauiLocation(level.MapLatitude, level.MapLongitude),
                 MauiDistance.FromKilometers(level.MapRadiusKilometers)))
@@ -42,7 +42,7 @@ public partial class MapModalPage : ContentPage
         };
         _map.MapClicked += OnMapClicked;
 
-        var mapBorder = new Border
+        var mapBorder = new Border // יצירת גבול סביב המפה
         {
             BackgroundColor = Color.FromArgb("#1E293B"),
             Stroke = Color.FromArgb("#334155"),
@@ -50,7 +50,7 @@ public partial class MapModalPage : ContentPage
             Content = _map
         };
 
-        var layout = new Grid
+        var layout = new Grid // יצירת פריסה עם כפתור סגירה ומפה
         {
             Padding = 16,
             RowSpacing = 12,
@@ -73,7 +73,7 @@ public partial class MapModalPage : ContentPage
         await Navigation.PopModalAsync();
     }
 
-    private async void OnMapClicked(object? sender, MapClickedEventArgs e)
+    private async void OnMapClicked(object? sender, MapClickedEventArgs e) // טיפול באירוע לחיצה על המפה
     {
         if (_selectedPin != null)
         {

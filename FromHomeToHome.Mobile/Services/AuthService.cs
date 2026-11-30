@@ -37,7 +37,7 @@ public class AuthService : IAuthService
 
             var response = await _httpClient.PostAsJsonAsync(
                 ApiConfig.RegisterEndpoint,
-                registerDto);
+                registerDto); // קריאה לשירות ההרשמה
 
             System.Diagnostics.Debug.WriteLine($"AuthService.RegisterAsync: Response status = {response.StatusCode}");
 

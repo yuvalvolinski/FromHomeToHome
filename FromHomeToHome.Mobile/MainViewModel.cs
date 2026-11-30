@@ -5,8 +5,8 @@ namespace FromHomeToHome.Mobile.ViewModels;
 
 public class MainViewModel
 {
-    public ICommand GoToRegisterCommand { get; }
-    public ICommand GoToLoginCommand { get; }
+    public ICommand GoToRegisterCommand { get; } // קישור הפקודה לפונקציה
+    public ICommand GoToLoginCommand { get; } // קישור הפקודה לפונקציה  
 
     public MainViewModel()
     {
@@ -17,12 +17,13 @@ public class MainViewModel
 
     private async void OnGoToRegister()
     {
-        // ניווט אסינכרוני דרך ה-Shell
+        // ניווט אסינכרוני דרך לרישום
         await Shell.Current.GoToAsync(nameof(RegisterPage));
     }
 
     private async void OnGoToLogin()
     {
+        // ניווט אסינכרוני למסך התחברות
         await Shell.Current.GoToAsync(nameof(LoginPage));
     }
 }

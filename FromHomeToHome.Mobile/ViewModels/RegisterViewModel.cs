@@ -72,9 +72,9 @@ public class RegisterViewModel : INotifyPropertyChanged
 
     public RegisterViewModel(IAuthService authService)
     {
-        _authService = authService ?? throw new ArgumentNullException(nameof(authService));
-        RegisterCommand = new AsyncRelayCommand(OnRegister);
-        System.Diagnostics.Debug.WriteLine("RegisterViewModel initialized successfully");
+        _authService = authService ?? throw new ArgumentNullException(nameof(authService)); //מוודא שהשירות לא ריק
+        RegisterCommand = new AsyncRelayCommand(OnRegister); // קישור הפקודה לפונקציה
+        System.Diagnostics.Debug.WriteLine("RegisterViewModel initialized successfully"); 
     }
 
     private static IAuthService GetAuthService()
@@ -105,7 +105,7 @@ public class RegisterViewModel : INotifyPropertyChanged
         HasError = false;
         ErrorMessage = string.Empty;
 
-        // Validation
+        // בדיקת קלט
         if (string.IsNullOrWhiteSpace(Username))
         {
             System.Diagnostics.Debug.WriteLine("Validation failed: Username is empty");
@@ -120,7 +120,7 @@ public class RegisterViewModel : INotifyPropertyChanged
             return;
         }
 
-        if (!IsValidEmail(Email))
+        if (!IsValidEmail(Email))// בדיקה אם כתובת האימייל תקינה
         {
             System.Diagnostics.Debug.WriteLine("Validation failed: Invalid email format");
             ShowError("כתובת האימייל אינה תקינה.");
@@ -141,7 +141,7 @@ public class RegisterViewModel : INotifyPropertyChanged
             return;
         }
 
-        if (Password != ConfirmPassword)
+        if (Password != ConfirmPassword) // בדיקה אם הסיסמאות תואמות
         {
             System.Diagnostics.Debug.WriteLine("Validation failed: Passwords don't match");
             ShowError("הסיסמאות אינן תואמות.");
@@ -164,7 +164,7 @@ public class RegisterViewModel : INotifyPropertyChanged
 
             System.Diagnostics.Debug.WriteLine($"Calling AuthService.RegisterAsync for {registerDto.Username}");
 
-            bool success = await _authService.RegisterAsync(registerDto);
+            bool success = await _authService.RegisterAsync(registerDto);// קריאה לשירות ההרשמה
 
             System.Diagnostics.Debug.WriteLine($"AuthService returned: {success}");
 
