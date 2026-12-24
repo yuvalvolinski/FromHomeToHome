@@ -31,7 +31,7 @@ public partial class MapModalPage : ContentPage
         _map.MapClicked += OnMapClicked;
     }
 
-    private async void OnCloseClicked(object sender, EventArgs e)
+    private async void OnCloseClicked(object sender, EventArgs e) //e-event
     {
         await Navigation.PopModalAsync();
     }

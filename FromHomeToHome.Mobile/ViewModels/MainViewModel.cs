@@ -18,7 +18,7 @@ public class MainViewModel
     private async void OnGoToRegister()
     {
         // ניווט אסינכרוני דרך לרישום
-        await Shell.Current.GoToAsync(nameof(RegisterPage));
+        await Shell.Current.GoToAsync($"///{nameof(RegisterPage)}");
     }
 
     private async void OnGoToLogin()

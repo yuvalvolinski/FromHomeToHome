@@ -38,7 +38,7 @@ public class UserService : IUserService
             await connection.OpenAsync();
 
             string query = @"
-                SELECT COUNT(1) // ספירת מספר המשתמשים עם שם משתמש או אימייל זהה
+                SELECT COUNT(1) -- ספירת מספר המשתמשים עם שם משתמש או אימייל זהה
                 FROM Users 
                 WHERE LOWER(Username) = LOWER(@Username) OR LOWER(Email) = LOWER(@Email)";
 

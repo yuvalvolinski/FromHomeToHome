@@ -92,7 +92,7 @@ public class LoginViewModel : INotifyPropertyChanged
         return new UserSessionService();
     }
 
-    private async Task OnLogin()
+    private async Task OnLogin() 
     {
         System.Diagnostics.Debug.WriteLine("OnLogin called");
 
