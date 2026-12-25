@@ -14,6 +14,7 @@ builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddSingleton<IPlaceImageService, PlaceImageService>();
 builder.Services.AddScoped<DbInitializer>();
+builder.Services.AddScoped<IGameService, GameService>(); // רישום שירות המשחק ב-DI
 
 var app = builder.Build();
 

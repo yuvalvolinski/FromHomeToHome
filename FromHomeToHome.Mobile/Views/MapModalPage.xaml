@@ -8,7 +8,7 @@
              BackgroundColor="#0F172A">
     <Grid Padding="16"
           RowSpacing="12"
-          RowDefinitions="Auto,*">
+          RowDefinitions="Auto,*,Auto">
         <Button Grid.Row="0"
                 Text="סגור"
                 Clicked="OnCloseClicked"
@@ -27,5 +27,24 @@
                       MapType="Street"
                       IsShowingUser="False" />
         </Border>
+
+        <!-- אזור אישור המיקום שנבחר -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Label x:Name="HintLabel"
+                   Text="לחץ על המפה כדי לבחור מיקום"
+                   TextColor="#CBD5E1"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center" />
+
+            <Button x:Name="ConfirmButton"
+                    Text="אישור מיקום"
+                    Clicked="OnConfirmClicked"
+                    IsEnabled="False"
+                    BackgroundColor="#475569"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="48" />
+        </VerticalStackLayout>
     </Grid>
 </ContentPage>

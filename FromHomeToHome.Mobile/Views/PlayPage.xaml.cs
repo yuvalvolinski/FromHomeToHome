@@ -35,6 +35,7 @@ public partial class PlayPage : ContentPage
 
     private async void OnShowMapClicked(object sender, EventArgs e)
     {
-        await Navigation.PushModalAsync(new MapModalPage(CurrentLevel));
+        // פתיחת המפה והעברת פעולה לעדכון ה-ViewModel לאחר אישור הבחירה
+        await Navigation.PushModalAsync(new MapModalPage(CurrentLevel, _viewModel.SetSelectedLocation));
     }
 }

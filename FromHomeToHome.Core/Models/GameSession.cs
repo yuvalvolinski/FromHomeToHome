@@ -2,15 +2,16 @@ using System;
 
 namespace FromHomeToHome.Core.Models
 {
+    // ייצוג של סיבוב משחק (ניחוש) שנשמר במסד הנתונים
     public class GameSession
     {
-        public int Id { get; set; }
-        public int UserId { get; set; }
-        public int LocationId { get; set; }
-        public double GuessedLat { get; set; }
-        public double GuessedLng { get; set; }
-        public double DistanceMeters { get; set; }            // מרחק שחושב בשרת
-        public int ScoreEarned { get; set; }                  // ניקוד שהושג בסיבוב
-        public DateTime PlayedAt { get; set; } = DateTime.UtcNow;
+        public int Id { get; set; }                           // מזהה הסיבוב
+        public int UserId { get; set; }                       // מזהה המשתמש
+        public int LocationId { get; set; }                   // מזהה המיקום
+        public double GuessedLat { get; set; }                // קו רוחב שניחש השחקן
+        public double GuessedLng { get; set; }                // קו אורך שניחש השחקן
+        public double DistanceKm { get; set; }                // המרחק בקילומטרים שחושב בשרת
+        public int ScoreEarned { get; set; }                  // הניקוד שהושג בסיבוב
+        public DateTime PlayedAt { get; set; } = DateTime.UtcNow; // תאריך ושעת הניחוש
     }
 }

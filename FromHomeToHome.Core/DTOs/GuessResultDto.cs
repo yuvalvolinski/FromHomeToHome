@@ -1,13 +1,17 @@
 namespace FromHomeToHome.Core.DTOs
 {
-    // Returned from server after calculating distance and score
+    // תוצאה שמוחזרת מהשרת לאחר חישוב המרחק והניקוד
     public class GuessResultDto
     {
-        public double DistanceMeters { get; set; }
-        public int ScoreEarned { get; set; }
-        // Real coordinates (sent only after guess is evaluated)
+        public double DistanceKm { get; set; }      // המרחק בקילומטרים בין הניחוש למיקום האמיתי
+        public int ScoreEarned { get; set; }        // הניקוד שהשחקן הרוויח בסיבוב
+        public int TotalScore { get; set; }         // הניקוד הכולל המעודכן של השחקן
+
+        // קואורדינטות אמיתיות (נשלחות רק לאחר בדיקת הניחוש)
         public double TrueLatitude { get; set; }
         public double TrueLongitude { get; set; }
-        public string InfoStory { get; set; } = string.Empty; // educational text shown to player
+
+        public string InfoStory { get; set; } = string.Empty; // טקסט מידע שמוצג לשחקן לאחר הניחוש
+
     }
 }

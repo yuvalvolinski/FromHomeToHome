@@ -13,4 +13,6 @@ public static class ApiConfig
     public static string RegisterEndpoint => $"{BaseUrl}/api/auth/register";
     public static string LoginEndpoint => $"{BaseUrl}/api/auth/login";
     public static string RandomPlaceImageEndpoint => $"{BaseUrl}/api/place-images/random";
+    public static string SubmitGuessEndpoint => $"{BaseUrl}/api/game/guess"; // כתובת לשליחת ניחוש לשרת
+
 }

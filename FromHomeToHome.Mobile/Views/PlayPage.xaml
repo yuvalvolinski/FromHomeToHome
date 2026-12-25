@@ -7,31 +7,62 @@
              BackgroundColor="#0F172A">
 
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="20">
+        <VerticalStackLayout Padding="16,12,16,16" Spacing="12">
 
+            <!-- כותרת קומפקטית -->
             <Label Text="איפה צולמה התמונה?"
                    TextColor="White"
-                   FontSize="26"
+                   FontSize="20"
                    FontAttributes="Bold"
                    HorizontalOptions="Center" />
 
-            <Label Text="בשלב זה מוצגת תמונה אקראית מהשרת כהכנה למסך המשחק המלא."
-                   TextColor="#CBD5E1"
-                   FontSize="14"
-                   HorizontalTextAlignment="Center" />
+            <!-- כרטיס תוצאת הניחוש מעל התמונה, מוצג רק לאחר שליחה -->
+            <Border IsVisible="{Binding HasResult}"
+                    BackgroundColor="#1E293B"
+                    Stroke="#22C55E"
+                    StrokeThickness="1.5"
+                    Padding="12,10">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="תוצאת הניחוש"
+                           TextColor="#22C55E"
+                           FontSize="15"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding ResultInfoStory}"
+                           TextColor="White"
+                           FontSize="14"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding ResultDistanceText}"
+                           TextColor="#E2E8F0"
+                           FontSize="13" />
+                    <HorizontalStackLayout Spacing="16">
+                        <Label Text="{Binding ResultScoreText}"
+                               TextColor="#38BDF8"
+                               FontSize="13"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding ResultTotalScoreText}"
+                               TextColor="#FACC15"
+                               FontSize="13"
+                               FontAttributes="Bold" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
 
+            <!-- מסגרת התמונה -->
             <Border BackgroundColor="#1E293B"
                     Stroke="#38BDF8"
                     StrokeThickness="1.5"
-                    HeightRequest="420"
-                    WidthRequest="280"
+                    HeightRequest="340"
+                    WidthRequest="260"
                     HorizontalOptions="Center"
                     Padding="0">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="22" />
+                    <RoundRectangle CornerRadius="20" />
                 </Border.StrokeShape>
                 <Border.Shadow>
-                    <Shadow Brush="#000000" Opacity="0.45" Radius="16" Offset="0,6" />
+                    <Shadow Brush="#000000" Opacity="0.45" Radius="14" Offset="0,5" />
                 </Border.Shadow>
 
                 <Grid>
@@ -48,47 +79,78 @@
                 </Grid>
             </Border>
 
+            <!-- אזור סטטוס ובקרות הניחוש -->
             <Border BackgroundColor="#1E293B"
                     Stroke="#334155"
                     StrokeThickness="1"
-                    Padding="16">
+                    Padding="14,10">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="16" />
                 </Border.StrokeShape>
-                <VerticalStackLayout Spacing="8">
+                <VerticalStackLayout Spacing="6">
                     <Label Text="סטטוס"
                            TextColor="#38BDF8"
-                           FontSize="15"
+                           FontSize="14"
                            FontAttributes="Bold" />
                     <Label Text="{Binding StatusMessage}"
                            TextColor="#E2E8F0"
-                           FontSize="14" />
-                     <Button Text="הצג מפה"
-                             Clicked="OnShowMapClicked"
-                             BackgroundColor="#38BDF8"
-                             TextColor="#0F172A"
-                             FontAttributes="Bold"
-                             CornerRadius="12"
-                             HeightRequest="44"
-                             HorizontalOptions="Start" />
+                           FontSize="13" />
+
+                    <!-- הצגת הקואורדינטות שנבחרו על המפה -->
+                    <Label Text="{Binding SelectedLocationText}"
+                           TextColor="#38BDF8"
+                           FontSize="13" />
+
+                    <!-- כפתורי בחירת מיקום ושליחת ניחוש -->
+                    <HorizontalStackLayout Spacing="10" Margin="0,4,0,0">
+                        <Button Text="הצג מפה"
+                                Clicked="OnShowMapClicked"
+                                BackgroundColor="#38BDF8"
+                                TextColor="#0F172A"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="42" />
+
+                        <Button Text="שלח ניחוש"
+                                Command="{Binding SubmitGuessCommand}"
+                                IsEnabled="{Binding CanSubmitGuess}"
+                                BackgroundColor="#22C55E"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="42">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button"
+                                             Binding="{Binding CanSubmitGuess}"
+                                             Value="False">
+                                    <Setter Property="BackgroundColor" Value="#475569" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
-            <Button Text="טען תמונה אקראית נוספת"
-                    Command="{Binding LoadRandomImageCommand}"
-                    BackgroundColor="#2563EB"
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    CornerRadius="14"
-                    HeightRequest="52" />
+            <!-- כפתורי תמונה חדשה וחזרה בשורה אחת -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0"
+                        Text="תמונה נוספת"
+                        Command="{Binding LoadRandomImageCommand}"
+                        BackgroundColor="#2563EB"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="44" />
 
-            <Button Text="חזרה למסך המשחקים"
-                    Clicked="OnBackToGameClicked"
-                    BackgroundColor="#38BDF8"
-                    TextColor="#0F172A"
-                    FontAttributes="Bold"
-                    CornerRadius="14"
-                    HeightRequest="52" />
+                <Button Grid.Column="1"
+                        Text="חזרה למשחקים"
+                        Clicked="OnBackToGameClicked"
+                        BackgroundColor="#38BDF8"
+                        TextColor="#0F172A"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="44" />
+            </Grid>
 
         </VerticalStackLayout>
     </ScrollView>

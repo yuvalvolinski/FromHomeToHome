@@ -12,15 +12,14 @@ namespace FromHomeToHome.Mobile.Views;
 public partial class MapModalPage : ContentPage
 {
     private readonly MauiMap _map;
+    private readonly Action<double, double> _onLocationSelected; // פעולה שמוחזרת לדף הקודם עם הקואורדינטות שנבחרו
     private Pin? _selectedPin;
 
-    public MapModalPage(Level level)
+    public MapModalPage(Level level, Action<double, double> onLocationSelected)
     {
         InitializeComponent();
 
-        Title = "Map";
-        FlowDirection = FlowDirection.RightToLeft;
-        BackgroundColor = Color.FromArgb("#0F172A");
+        _onLocationSelected = onLocationSelected ?? throw new ArgumentNullException(nameof(onLocationSelected));
 
         _map = NativeMap;
         _map.MapType = MauiMapType.Street;
@@ -31,13 +30,15 @@ public partial class MapModalPage : ContentPage
         _map.MapClicked += OnMapClicked;
     }
 
-    private async void OnCloseClicked(object sender, EventArgs e) //e-event
+    private async void OnCloseClicked(object sender, EventArgs e)
     {
+        // סגירת המפה ללא שמירת בחירה
         await Navigation.PopModalAsync();
     }
 
-    private async void OnMapClicked(object? sender, MapClickedEventArgs e) // טיפול באירוע לחיצה על המפה
+    private void OnMapClicked(object? sender, MapClickedEventArgs e)
     {
+        // הסרת הסיכה הקודמת אם השחקן כבר לחץ על המפה
         if (_selectedPin != null)
         {
             _map.Pins.Remove(_selectedPin);
@@ -51,9 +52,24 @@ public partial class MapModalPage : ContentPage
 
         _map.Pins.Add(_selectedPin);
 
-        await DisplayAlert(
-            "קואורדינטות נבחרו",
-            $"Latitude: {e.Location.Latitude:F6}\nLongitude: {e.Location.Longitude:F6}",
-            "OK");
+        // הפעלת כפתור האישור לאחר בחירת נקודה
+        HintLabel.Text = "ניתן להזיז את הסיכה בלחיצה נוספת או לאשר";
+        ConfirmButton.IsEnabled = true;
+        ConfirmButton.BackgroundColor = Color.FromArgb("#22C55E");
+    }
+
+    private async void OnConfirmClicked(object sender, EventArgs e)
+    {
+        if (_selectedPin == null)
+        {
+            return;
+        }
+
+        // מניעת לחיצה כפולה בזמן סגירת החלון
+        ConfirmButton.IsEnabled = false;
+
+        var location = _selectedPin.Location;
+        _onLocationSelected.Invoke(location.Latitude, location.Longitude);
+        await Navigation.PopModalAsync();
     }
 }

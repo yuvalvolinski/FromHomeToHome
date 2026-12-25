@@ -22,6 +22,8 @@ namespace FromHomeToHome.Mobile
             builder.Services.AddSingleton<IAuthService, AuthService>();
             builder.Services.AddSingleton<IUserSessionService, UserSessionService>();
             builder.Services.AddSingleton<IPlaceImageService, PlaceImageService>();
+            builder.Services.AddSingleton<IGameService, GameService>(); // רישום שירות המשחק ב-DI
+
 
             // Register ViewModels
             builder.Services.AddSingleton<RegisterViewModel>();
