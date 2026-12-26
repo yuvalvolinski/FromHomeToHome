@@ -5,7 +5,7 @@ namespace FromHomeToHome.Backend.Services;
 
 public interface IPlaceImageService
 {
-    Task<RandomPlaceImageDto> GetRandomImageAsync();
+    Task<RandomPlaceImageDto?> GetRandomImageAsync(int userId, int levelId);
     Task<string> GetImagePathAsync(int locationId);
 }
 
@@ -23,19 +23,34 @@ public class PlaceImageService : IPlaceImageService
         _logger = logger;
     }
 
-    public async Task<RandomPlaceImageDto> GetRandomImageAsync() //  id - שליפת תמונה אקראית ממסד הנתונים
+    public async Task<RandomPlaceImageDto?> GetRandomImageAsync(int userId, int levelId) // שליפת תמונה אקראית שלא שוחקה עדיין בשלב המבוקש
     {
         using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
-        const string sql = "SELECT Id FROM Locations ORDER BY RANDOM() LIMIT 1;";
+        // סינון לפי שלב והוצאת מיקומים שכבר מופיעים ב-GameSessions עבור המשתמש
+        const string sql = @"
+            SELECT l.Id
+            FROM Locations l
+            WHERE l.LevelId = @LevelId
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM GameSessions gs
+                  WHERE gs.UserId = @UserId
+                    AND gs.LocationId = l.Id
+              )
+            ORDER BY RANDOM()
+            LIMIT 1;";
+
         using var command = new SqliteCommand(sql, connection);
+        command.Parameters.AddWithValue("@LevelId", levelId);
+        command.Parameters.AddWithValue("@UserId", userId);
 
         var result = await command.ExecuteScalarAsync();
         if (result == null || result == DBNull.Value)
         {
-            _logger.LogWarning("לא נמצאו מיקומים בטבלת Locations.");
-            throw new InvalidOperationException("לא נמצאו מיקומים זמינים.");
+            _logger.LogInformation("לא נותרו מיקומים חדשים עבור UserId={UserId} בשלב LevelId={LevelId}.", userId, levelId);
+            return null;
         }
 
         var locationId = Convert.ToInt32(result);
@@ -43,6 +58,7 @@ public class PlaceImageService : IPlaceImageService
         return new RandomPlaceImageDto
         {
             LocationId = locationId,
+            LevelId = levelId,
             ImageUrl = $"/api/place-images/file/{locationId}",
             Description = "תמונה אקראית מוכנה למסך המשחק."
         };

@@ -13,6 +13,7 @@ public class PlayViewModel : INotifyPropertyChanged
     private readonly IUserSessionService _sessionService;
 
     private int _currentLocationId;
+    private int _currentLevelId = 1; // שלב ברירת המחדל (ישראל)
     private string _challengeImageUrl = string.Empty;
     private string _statusMessage = "טוען תמונה אקראית...";
     private bool _isLoading;
@@ -233,6 +234,14 @@ public class PlayViewModel : INotifyPropertyChanged
 
     private async Task LoadRandomImageAsync()
     {
+        var currentUser = _sessionService.CurrentUser;
+        if (currentUser == null)
+        {
+            ChallengeImageUrl = string.Empty;
+            StatusMessage = "יש להתחבר לפני תחילת משחק.";
+            return;
+        }
+
         try
         {
             IsLoading = true;
@@ -242,7 +251,7 @@ public class PlayViewModel : INotifyPropertyChanged
             ClearResult();
             StatusMessage = "טוען תמונה אקראית מהשרת...";
 
-            var image = await _placeImageService.GetRandomImageAsync();
+            var image = await _placeImageService.GetRandomImageAsync(currentUser.UserId, _currentLevelId);
             if (image == null)
             {
                 ChallengeImageUrl = string.Empty;
@@ -251,9 +260,20 @@ public class PlayViewModel : INotifyPropertyChanged
             }
 
             _currentLocationId = image.LocationId;
+            if (image.LevelId > 0)
+            {
+                _currentLevelId = image.LevelId;
+            }
+
             ChallengeImageUrl = image.ImageUrl;
             StatusMessage = "בחר מיקום על המפה ושלח ניחוש.";
             OnPropertyChanged(nameof(CanSubmitGuess));
+        }
+        catch (InvalidOperationException ex)
+        {
+            // הודעה מסודרת כאשר השחקן סיים את כל המיקומים בשלב
+            ChallengeImageUrl = string.Empty;
+            StatusMessage = ex.Message;
         }
         catch (Exception ex)
         {

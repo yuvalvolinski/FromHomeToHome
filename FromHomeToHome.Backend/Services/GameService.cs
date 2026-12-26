@@ -49,8 +49,7 @@ public class GameService : IGameService
             location.Latitude,
             location.Longitude);
 
-        double scaleKm = GetScoreScaleKm(location.LevelId);
-        int scoreEarned = CalculateScore(distanceKm, location.MaxScore, scaleKm);
+        int scoreEarned = CalculateScore(distanceKm, location.MaxScore, location.ScoreScaleKm); // שימוש בקנה המידה מתוך טבלת Levels
         double roundedDistanceKm = Math.Round(distanceKm, 2);
 
         int updatedTotalScore;
@@ -86,14 +85,15 @@ public class GameService : IGameService
         };
     }
 
-    // שליפת פרטי המיקום הנחוצים לחישוב הניחוש
+    // שליפת פרטי המיקום וקנה המידה של השלב מהשרת
     private static async Task<LocationData?> GetLocationDataAsync(SqliteConnection connection, int locationId)
     {
         const string sql = @"
-            SELECT LevelId, Latitude, Longitude, MaxScore, DescriptionHe
-            FROM Locations
-            WHERE Id = @LocationId
-            LIMIT 1;";
+         SELECT l.Latitude, l.Longitude, l.MaxScore, l.DescriptionHe, lv.ScoreScaleKm
+         FROM Locations l
+         INNER JOIN Levels lv ON lv.LevelId = l.LevelId
+         WHERE l.Id = @LocationId
+         LIMIT 1;";
 
         using var command = new SqliteCommand(sql, connection);
         command.Parameters.AddWithValue("@LocationId", locationId);
@@ -107,12 +107,12 @@ public class GameService : IGameService
         int descriptionOrdinal = reader.GetOrdinal("DescriptionHe");
 
         return new LocationData(
-            LevelId: reader.GetInt32(reader.GetOrdinal("LevelId")),
-            Latitude: reader.GetDouble(reader.GetOrdinal("Latitude")),
-            Longitude: reader.GetDouble(reader.GetOrdinal("Longitude")),
-            MaxScore: reader.GetInt32(reader.GetOrdinal("MaxScore")),
-            DescriptionHe: reader.IsDBNull(descriptionOrdinal) ? string.Empty : reader.GetString(descriptionOrdinal)
-        );
+                    reader.GetDouble(reader.GetOrdinal("Latitude")),
+                    reader.GetDouble(reader.GetOrdinal("Longitude")),
+                    reader.GetInt32(reader.GetOrdinal("MaxScore")),
+                    reader.IsDBNull(descriptionOrdinal) ? string.Empty : reader.GetString(descriptionOrdinal),
+                    reader.GetDouble(reader.GetOrdinal("ScoreScaleKm"))
+                );
     }
 
     // הוספת שורה חדשה לטבלת GameSessions
@@ -171,16 +171,6 @@ public class GameService : IGameService
         return Convert.ToInt32(result);
     }
 
-    // בחירת קנה מידה לניקוד לפי מספר השלב (מדינה)
-    private static double GetScoreScaleKm(int levelId)
-    {
-        return levelId switch
-        {
-            1 => 30.0,  // ישראל
-            2 => 80.0,  // יוון
-            _ => 100.0  // ברירת מחדל לשלבים עתידיים
-        };
-    }
 
     // חישוב ניקוד לפי המרחק והגבלת מקסימום
     private static int CalculateScore(double distanceKm, int maxScore, double scaleKm)
@@ -222,11 +212,27 @@ public class GameService : IGameService
         return degrees * Math.PI / 180.0;
     }
 
-    // מבנה פנימי פשוט להחזקת נתוני המיקום שנשלפו מהמסד
-    private sealed record LocationData(
-        int LevelId,
-        double Latitude,
-        double Longitude,
-        int MaxScore,
-        string DescriptionHe);
+    // מחלקה פנימית פשוטה להחזקת נתוני המיקום וקנה המידה של השלב
+    private class LocationData
+    {
+        public double Latitude { get; }
+        public double Longitude { get; }
+        public int MaxScore { get; }
+        public string DescriptionHe { get; }
+        public double ScoreScaleKm { get; }
+
+        public LocationData(
+            double latitude,
+            double longitude,
+            int maxScore,
+            string descriptionHe,
+            double scoreScaleKm)
+        {
+            Latitude = latitude;
+            Longitude = longitude;
+            MaxScore = maxScore;
+            DescriptionHe = descriptionHe;
+            ScoreScaleKm = scoreScaleKm;
+        }
+    }
 }

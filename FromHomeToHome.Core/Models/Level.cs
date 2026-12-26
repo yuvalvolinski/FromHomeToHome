@@ -9,5 +9,6 @@ namespace FromHomeToHome.Core.Models
         public double MapLatitude { get; set; }
         public double MapLongitude { get; set; }
         public double MapRadiusKilometers { get; set; } = 180;
+        public double ScoreScaleKm { get; set; } = 30.0;      // קנה מידה בקילומטרים לחישוב הניקוד בשלב
     }
 }

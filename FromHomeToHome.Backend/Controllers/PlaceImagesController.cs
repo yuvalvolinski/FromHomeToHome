@@ -17,19 +17,21 @@ public class PlaceImagesController : ControllerBase
     }
 
     [HttpGet("random")]
-    public async Task<IActionResult> GetRandomImage()
+    public async Task<IActionResult> GetRandomImage([FromQuery] int userId, [FromQuery] int levelId = 1)
     {
-        try
+        // בדיקת תקינות של מזהי המשתמש והשלב
+        if (userId <= 0 || levelId <= 0)
         {
-            // בשלב זה מחזירים מיקום אקראי אחד בלבד, בלי לוגיקת משחק מלאה.
-            var image = await _placeImageService.GetRandomImageAsync();
-            return Ok(image);
+            return BadRequest("מזהה משתמש או שלב לא תקין.");
         }
-        catch (InvalidOperationException ex)
+
+        var image = await _placeImageService.GetRandomImageAsync(userId, levelId);
+        if (image == null)
         {
-            _logger.LogWarning(ex, "אין מיקומים זמינים לשליפה.");
-            return NotFound("לא נמצאו מיקומים זמינים.");
+            return NotFound("לא נותרו מיקומים חדשים לשחק בשלב זה.");
         }
+
+        return Ok(image);
     }
 
     [HttpGet("file/{locationId:int}")]

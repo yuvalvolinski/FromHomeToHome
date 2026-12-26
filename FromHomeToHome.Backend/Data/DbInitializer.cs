@@ -40,14 +40,22 @@ public class DbInitializer
                     CONSTRAINT CheckCurrentLevel CHECK (CurrentLevel >= 1)
                 );");
 
-            // יצירת טבלת השלבים
+            // יצירת טבלת השלבים כולל הגדרות מפה וקנה מידה לניקוד
             await ExecuteNonQueryAsync(connection, @"
                 CREATE TABLE IF NOT EXISTS Levels (
                     LevelId INTEGER PRIMARY KEY AUTOINCREMENT,
                     Title TEXT NOT NULL,
                     Description TEXT NOT NULL,
                     OrderIndex INTEGER NOT NULL UNIQUE,
-                    RequiredScoreToUnlock INTEGER NOT NULL DEFAULT 0
+                    RequiredScoreToUnlock INTEGER NOT NULL DEFAULT 0,
+                    ScoreScaleKm REAL NOT NULL DEFAULT 30.0,
+                    MapLatitude REAL NOT NULL DEFAULT 31.5,
+                    MapLongitude REAL NOT NULL DEFAULT 34.9,
+                    MapRadiusKilometers REAL NOT NULL DEFAULT 180.0,
+                    CONSTRAINT CheckScoreScaleKm CHECK (ScoreScaleKm > 0),
+                    CONSTRAINT CheckMapLatitude CHECK (MapLatitude BETWEEN -90 AND 90),
+                    CONSTRAINT CheckMapLongitude CHECK (MapLongitude BETWEEN -180 AND 180),
+                    CONSTRAINT CheckMapRadiusKm CHECK (MapRadiusKilometers > 0)
                 );");
 
             // יצירת טבלת המיקומים ואינדקס לפי שלב

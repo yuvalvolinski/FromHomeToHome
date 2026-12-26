@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using FromHomeToHome.Core.DTOs;
 using FromHomeToHome.Mobile.Config;
@@ -6,7 +7,7 @@ namespace FromHomeToHome.Mobile.Services;
 
 public interface IPlaceImageService
 {
-    Task<RandomPlaceImageDto?> GetRandomImageAsync();
+    Task<RandomPlaceImageDto?> GetRandomImageAsync(int userId, int levelId);
 }
 
 public class PlaceImageService : IPlaceImageService
@@ -24,9 +25,20 @@ public class PlaceImageService : IPlaceImageService
         _httpClient = new HttpClient(handler);
     }
 
-    public async Task<RandomPlaceImageDto?> GetRandomImageAsync()
+    public async Task<RandomPlaceImageDto?> GetRandomImageAsync(int userId, int levelId)
     {
-        var response = await _httpClient.GetAsync(ApiConfig.RandomPlaceImageEndpoint);
+        // העברת מזהה המשתמש והשלב כדי לקבל רק מיקום שעוד לא שוחק
+        string url = $"{ApiConfig.RandomPlaceImageEndpoint}?userId={userId}&levelId={levelId}";
+        var response = await _httpClient.GetAsync(url);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            string message = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(
+                string.IsNullOrWhiteSpace(message)
+                    ? "לא נותרו מיקומים חדשים לשחק בשלב זה."
+                    : message);
+        }
 
         if (!response.IsSuccessStatusCode)
         {
@@ -34,12 +46,7 @@ public class PlaceImageService : IPlaceImageService
         }
 
         var image = await response.Content.ReadFromJsonAsync<RandomPlaceImageDto>();
-        if (image == null)
-        {
-            return null;
-        }
-
-        if (string.IsNullOrWhiteSpace(image.ImageUrl))
+        if (image == null || string.IsNullOrWhiteSpace(image.ImageUrl))
         {
             return null;
         }
