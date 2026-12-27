@@ -12,9 +12,10 @@ namespace FromHomeToHome.Mobile.Views;
 public partial class MapModalPage : ContentPage
 {
     private readonly MauiMap _map;
-    private readonly Action<double, double> _onLocationSelected; // פעולה שמוחזרת לדף הקודם עם הקואורדינטות שנבחרו
+    private readonly Action<double, double>? _onLocationSelected; // פעולה שמוחזרת לדף הקודם במצב בחירה
     private Pin? _selectedPin;
 
+    // בנאי למצב בחירת מיקום לפני שליחת הניחוש
     public MapModalPage(Level level, Action<double, double> onLocationSelected)
     {
         InitializeComponent();
@@ -30,9 +31,76 @@ public partial class MapModalPage : ContentPage
         _map.MapClicked += OnMapClicked;
     }
 
+    // בנאי למצב תוצאה: הצגת הניחוש, המיקום האמיתי והקו ביניהם
+    public MapModalPage(
+        double guessedLat,
+        double guessedLng,
+        double trueLat,
+        double trueLng,
+        double distanceKm,
+        string infoStory)
+    {
+        InitializeComponent();
+
+        Title = "תוצאה במפה";
+        _map = NativeMap;
+        _map.MapType = MauiMapType.Street;
+        _map.IsShowingUser = false;
+
+        var guessLocation = new MauiLocation(guessedLat, guessedLng);
+        var trueLocation = new MauiLocation(trueLat, trueLng);
+
+        // הוספת סיכת הניחוש של השחקן
+        _map.Pins.Add(new Pin
+        {
+            Label = "הניחוש שלך",
+            Type = PinType.Place,
+            Location = guessLocation
+        });
+
+        // הוספת סיכת המיקום האמיתי
+        _map.Pins.Add(new Pin
+        {
+            Label = "המיקום האמיתי",
+            Address = infoStory,
+            Type = PinType.SavedPin,
+            Location = trueLocation
+        });
+
+        // ציור קו אדום שמחבר בין הניחוש למיקום האמיתי
+        var line = new Polyline
+        {
+            StrokeColor = Color.FromArgb("#EF4444"),
+            StrokeWidth = 6
+        };
+        line.Geopath.Add(guessLocation);
+        line.Geopath.Add(trueLocation);
+        _map.MapElements.Add(line);
+
+        // מרכוז וזום של המפה כך ששתי הנקודות ייראו בנוחות
+        double centerLat = (guessedLat + trueLat) / 2.0;
+        double centerLng = (guessedLng + trueLng) / 2.0;
+        double radiusKm = Math.Max(distanceKm * 0.85, 1.0); // מינימום קילומטר כדי למנוע זום קרוב מדי
+
+        _map.MoveToRegion(MauiMapSpan.FromCenterAndRadius(
+            new MauiLocation(centerLat, centerLng),
+            MauiDistance.FromKilometers(radiusKm)));
+
+        // במצב תוצאה מסתירים את כפתור האישור ומציגים סיכום קצר
+        ConfirmButton.IsVisible = false;
+
+        string distanceText = distanceKm < 1.0
+            ? $"{distanceKm * 1000:F0} מ׳"
+            : $"{distanceKm:F2} ק״מ";
+
+        HintLabel.Text = string.IsNullOrWhiteSpace(infoStory)
+            ? $"מרחק מהמיקום האמיתי: {distanceText}"
+            : $"{infoStory} | מרחק: {distanceText}";
+    }
+
     private async void OnCloseClicked(object sender, EventArgs e)
     {
-        // סגירת המפה ללא שמירת בחירה
+        // סגירת חלון המפה
         await Navigation.PopModalAsync();
     }
 
@@ -60,7 +128,7 @@ public partial class MapModalPage : ContentPage
 
     private async void OnConfirmClicked(object sender, EventArgs e)
     {
-        if (_selectedPin == null)
+        if (_selectedPin == null || _onLocationSelected == null)
         {
             return;
         }

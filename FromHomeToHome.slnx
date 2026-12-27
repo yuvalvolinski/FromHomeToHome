@@ -2,7 +2,6 @@
   <Folder Name="/Solution Items/">
     <File Path="Dockerfile" />
   </Folder>
-  <Project Path="../../h/S/Itflows.Common/ChangeHaniPassword/ChangeHaniPassword.csproj" Id="89895a61-3685-4039-8300-8ce8d3aabe52" />
   <Project Path="FromHomeToHome.Backend/FromHomeToHome.Backend.csproj" />
   <Project Path="FromHomeToHome.Core/FromHomeToHome.Core.csproj" />
   <Project Path="FromHomeToHome.Mobile/FromHomeToHome.Mobile.csproj">

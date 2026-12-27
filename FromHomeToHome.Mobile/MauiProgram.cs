@@ -35,6 +35,20 @@ namespace FromHomeToHome.Mobile
             builder.Logging.AddDebug();
 #endif
 
+#if ANDROID
+            // צביעת סיכת המיקום האמיתי (SavedPin) בירוק במפות אנדרואיד
+            Microsoft.Maui.Maps.Handlers.MapPinHandler.Mapper.AppendToMapping("ResultPinColor", (handler, mapPin) =>
+            {
+                if (mapPin is Microsoft.Maui.Controls.Maps.Pin pin &&
+                    pin.Type == Microsoft.Maui.Controls.Maps.PinType.SavedPin)
+                {
+                    handler.PlatformView.SetIcon(
+                        Android.Gms.Maps.Model.BitmapDescriptorFactory.DefaultMarker(
+                            Android.Gms.Maps.Model.BitmapDescriptorFactory.HueGreen));
+                }
+            });
+#endif
+
             return builder.Build();
         }
     }

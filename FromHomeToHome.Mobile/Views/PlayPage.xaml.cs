@@ -35,7 +35,24 @@ public partial class PlayPage : ContentPage
 
     private async void OnShowMapClicked(object sender, EventArgs e)
     {
-        // פתיחת המפה והעברת פעולה לעדכון ה-ViewModel לאחר אישור הבחירה
+        // לאחר שליחת ניחוש נפתחת המפה במצב תוצאה עם הנקודה האמיתית והקו
+        if (_viewModel.HasResult &&
+            _viewModel.SelectedLatitude.HasValue &&
+            _viewModel.SelectedLongitude.HasValue &&
+            _viewModel.TrueLatitude.HasValue &&
+            _viewModel.TrueLongitude.HasValue)
+        {
+            await Navigation.PushModalAsync(new MapModalPage(
+                _viewModel.SelectedLatitude.Value,
+                _viewModel.SelectedLongitude.Value,
+                _viewModel.TrueLatitude.Value,
+                _viewModel.TrueLongitude.Value,
+                _viewModel.ResultDistanceKm,
+                _viewModel.ResultInfoStory));
+            return;
+        }
+
+        // לפני שליחת הניחוש נפתחת המפה לבחירת מיקום
         await Navigation.PushModalAsync(new MapModalPage(CurrentLevel, _viewModel.SetSelectedLocation));
     }
 }

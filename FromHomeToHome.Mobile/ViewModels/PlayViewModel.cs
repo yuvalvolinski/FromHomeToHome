@@ -25,6 +25,16 @@ public class PlayViewModel : INotifyPropertyChanged
     private string _resultScoreText = string.Empty;
     private string _resultTotalScoreText = string.Empty;
     private string _resultInfoStory = string.Empty;
+    // קואורדינטות אמת ומרחק לשמירה עבור הצגת התוצאה במפה
+    public double? TrueLatitude => _trueLatitude;
+    public double? TrueLongitude => _trueLongitude;
+    public double ResultDistanceKm => _resultDistanceKm;
+
+    // טקסט כפתור המפה משתנה לאחר שליחת הניחוש
+    public string MapButtonText => HasResult ? "הצג על המפה" : "הצג מפה";
+    private double? _trueLatitude;
+    private double? _trueLongitude;
+    private double _resultDistanceKm;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -116,6 +126,7 @@ public class PlayViewModel : INotifyPropertyChanged
             {
                 _hasResult = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(MapButtonText));
             }
         }
     }
@@ -230,6 +241,9 @@ public class PlayViewModel : INotifyPropertyChanged
         ResultScoreText = string.Empty;
         ResultTotalScoreText = string.Empty;
         ResultInfoStory = string.Empty;
+        _trueLatitude = null;
+        _trueLongitude = null;
+        _resultDistanceKm = 0;
     }
 
     private async Task LoadRandomImageAsync()
@@ -333,6 +347,10 @@ public class PlayViewModel : INotifyPropertyChanged
             ResultInfoStory = string.IsNullOrWhiteSpace(result.InfoStory)
                 ? "אין מידע נוסף על המיקום."
                 : result.InfoStory;
+
+            _trueLatitude = result.TrueLatitude;
+            _trueLongitude = result.TrueLongitude;
+            _resultDistanceKm = result.DistanceKm;
 
             _hasSubmittedGuess = true;
             HasResult = true;

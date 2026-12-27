@@ -103,7 +103,7 @@
 
                     <!-- כפתורי בחירת מיקום ושליחת ניחוש -->
                     <HorizontalStackLayout Spacing="10" Margin="0,4,0,0">
-                        <Button Text="הצג מפה"
+                        <Button Text="{Binding MapButtonText}"
                                 Clicked="OnShowMapClicked"
                                 BackgroundColor="#38BDF8"
                                 TextColor="#0F172A"
